@@ -16,10 +16,10 @@ spec:
       http:
         paths:
           # /app -> the "ui" port (8766, unauthenticated static shell, no
-          # AuthMiddleware -- see prisma/server/web_app.py). Needed so a
+          # AuthMiddleware -- see prismarium/server/web_app.py). Needed so a
           # Tauri shell (or a plain browser/PWA client) can load the UI
           # directly from this server instead of only ever from a local
-          # `prisma serve` process. Listed before the catch-all below;
+          # `prismarium serve` process. Listed before the catch-all below;
           # Prefix pathType matches longest-prefix regardless of rule
           # order, but keeping the more specific rule first for clarity.
           - path: /app
@@ -31,7 +31,7 @@ spec:
                   name: ui
           # Everything else -> the "api" port (8765), AuthMiddleware and
           # all -- the desktop/PWA client's own "Server URL" setting is
-          # the API's REST+WS base (see prisma-desktop's
+          # the API's REST+WS base (see prismarium-desktop's
           # src/routes/+page.svelte apiBase/wsBase).
           - path: /
             pathType: Prefix
