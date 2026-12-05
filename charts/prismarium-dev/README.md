@@ -1,7 +1,8 @@
 # prismarium-dev
 
 Dev deployment of Prismarium (`ghcr.io/prismarium/prismarium-server`) with OpenRouter for chat and extraction and a
-local llama-swap for embeddings.
+local llama-swap for embeddings. It is specific to the forge cluster; for any other cluster use the
+[`prismarium`](../prismarium/README.md) chart.
 
 ## This is a new chart, not an upgrade
 

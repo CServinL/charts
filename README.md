@@ -29,7 +29,8 @@ Charts will then be browsable/installable under Apps → Charts.
 - **knime-runner** — headless KNIME batch-executor, run on-demand as a Job (ECS-Fargate-style: prepared image + params, runs to completion, results on a shared PVC).
 - **pihole** — Pi-hole DNS/ad-blocking, with the `forge-ca`/TLS + LAN DNS pattern every other service here reuses.
 - **llama-server** — thin chart (Service + EndpointSlice, no selector) exposing the host-native llama.cpp process to the cluster.
-- **prismarium-dev** — dev deployment for the Prismarium research-assistant project.
+- **prismarium** — Prismarium research workspace for any cluster: ClusterIP by default, optional ingress, embeddings from an endpoint you give it.
+- **prismarium-dev** — the forge cluster's own Prismarium deployment (host name, certificate issuer and node ports fixed).
 
 ## Releasing
 

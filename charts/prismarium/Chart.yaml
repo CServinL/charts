@@ -1,0 +1,7 @@
+apiVersion: v2
+name: prismarium
+description: Prismarium, a research workspace. Chat and extraction through OpenRouter, embeddings from an endpoint you provide.
+type: application
+version: 0.1.0
+appVersion: "0.4.1"
+icon: https://raw.githubusercontent.com/Prismarium/prismarium-server/main/ui/static/prismarium-icon.svg
