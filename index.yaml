@@ -309,4 +309,30 @@ entries:
     urls:
     - https://github.com/CServinL/charts/releases/download/prisma-dev-0.1.0/prisma-dev-0.1.0.tgz
     version: 0.1.0
-generated: "2026-09-01T23:17:16.041211857Z"
+  prismarium:
+  - apiVersion: v2
+    appVersion: 0.4.1
+    created: "2026-12-08T07:35:52.38265506Z"
+    description: Prismarium, a research workspace. Chat and extraction through OpenRouter,
+      embeddings from an endpoint you provide.
+    digest: 16f3b17a4b6574ffe78b8d97d8a81ae46fe42dea80cd2aa1949cf8f6ba9470f2
+    icon: https://raw.githubusercontent.com/Prismarium/prismarium-server/main/ui/static/prismarium-icon.svg
+    name: prismarium
+    type: application
+    urls:
+    - https://github.com/CServinL/charts/releases/download/prismarium-0.1.0/prismarium-0.1.0.tgz
+    version: 0.1.0
+  prismarium-dev:
+  - apiVersion: v2
+    appVersion: 0.4.1
+    created: "2026-12-08T07:35:52.646425356Z"
+    description: Prismarium — Research Library Assistant (test/dev deployment, pre-built
+      image from ghcr.io/prismarium/prismarium-server)
+    digest: 47dbf96dc8add5d819f2787d76fc98bf78d31d21519dc9c7ab8b0ef671e89f99
+    icon: https://raw.githubusercontent.com/Prismarium/prismarium-server/main/ui/static/prismarium-icon.svg
+    name: prismarium-dev
+    type: application
+    urls:
+    - https://github.com/CServinL/charts/releases/download/prismarium-dev-0.2.0/prismarium-dev-0.2.0.tgz
+    version: 0.2.0
+generated: "2026-12-08T07:35:52.646451626Z"
