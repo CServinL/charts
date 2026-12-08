@@ -1,0 +1,73 @@
+{{- $origins := .Values.ingress.extraOrigins }}
+{{- if and .Values.ingress.enabled .Values.ingress.host }}
+{{- $scheme := ternary "https" "http" .Values.ingress.tls.enabled }}
+{{- $origins = prepend $origins (printf "%s://%s" $scheme .Values.ingress.host) }}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      containers:
+        - name: prismarium
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          workingDir: /data
+          env:
+            - name: HOME
+              value: /data
+            - name: OPENROUTER_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretsName }}
+                  key: OPENROUTER_API_KEY
+            - name: ZOTERO_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretsName }}
+                  key: ZOTERO_API_KEY
+                  optional: true
+            - name: ZOTERO_LIBRARY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretsName }}
+                  key: ZOTERO_LIBRARY_ID
+                  optional: true
+            {{- if $origins }}
+            - name: PRISMARIUM_CORS_EXTRA_ORIGINS
+              value: {{ join "," $origins | quote }}
+            {{- end }}
+          ports:
+            - name: api
+              containerPort: {{ .Values.service.apiPort }}
+            - name: ui
+              containerPort: {{ .Values.service.uiPort }}
+            - name: chroma
+              containerPort: {{ .Values.service.chromaPort }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: config
+              mountPath: /data/.config/prismarium/config.toml
+              subPath: config.toml
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ .Release.Name }}-data
+        - name: config
+          configMap:
+            name: {{ .Release.Name }}-config

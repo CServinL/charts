@@ -1,11 +1,11 @@
 image:
-  # Pre-built image: prisma's own Dockerfile + .github/workflows/build-image.yml
+  # Pre-built image: prismarium's own Dockerfile + .github/workflows/build-image.yml
   # build and push this on every push to main. Code and the compiled UI are
   # both already baked in — updating means bumping `tag` here (to a newer
   # pinned version, or "latest" to float) and rolling out, not a git
   # pull/restart cycle.
-  repository: ghcr.io/cservinl/prisma
-  tag: "0.1.0"
+  repository: ghcr.io/prismarium/prismarium-server
+  tag: "0.4.1"
 
 # Name of a single pre-created Secret (not managed by this chart) holding
 # every credential this deployment needs, one key each:
@@ -15,19 +15,19 @@ image:
 #     Zotero integration just stays offline if either is absent from the
 #     Secret, not a startup failure)
 # e.g.:
-#   kubectl create secret generic prisma-secrets -n prisma \
+#   kubectl create secret generic prismarium-secrets -n prismarium \
 #     --from-literal=OPENROUTER_API_KEY=sk-or-... \
 #     --from-literal=ZOTERO_API_KEY=... \
 #     --from-literal=ZOTERO_LIBRARY_ID=... # both optional
-secretsName: prisma-secrets
+secretsName: prismarium-secrets
 
 persistence:
   # Holds vault + config + pending-writes queue (workingDir /data, see
   # deployment.yaml) — no repo/venv anymore now that the image ships code
   # pre-installed. Longhorn is plain/unencrypted here on purpose — vault
   # encryption is a
-  # deferred Prisma-side feature (gocryptfs + unlock-over-LAN), not solved at
-  # the storage layer. See prisma's TODO.md "Deferred feature: vault unlock
+  # deferred Prismarium-side feature (gocryptfs + unlock-over-LAN), not solved at
+  # the storage layer. See prismarium's TODO.md "Deferred feature: vault unlock
   # over LAN instead of an at-rest key".
   storageClassName: longhorn
   size: 20Gi
@@ -44,7 +44,7 @@ service:
   apiPort: 8765
   uiPort: 8766
   chromaPort: 8767
-  # NodePort (2026-08-11): prisma-desktop's Settings model has separate
+  # NodePort (2026-08-11): prismarium-desktop's Settings model has separate
   # hostname:api_port and hostname:web_port, both used directly (window.rs's
   # resolve_start_url navigates to web_url() itself, not a hardcoded local
   # URL) -- both need a real network path to this deployment from the LAN,
@@ -91,7 +91,7 @@ retrieval:
   # 2026-08-27: the same SEARCH_VAULT query returned real results one run
   # and an empty list moments later, with the indexer's background
   # activity as the only thing that changed, not a relevance difference.
-  # Prisma's ResourceManager.acquire() already caps background-priority
+  # Prismarium's ResourceManager.acquire() already caps background-priority
   # leases below this reservation; leave unset (0) to disable the
   # reservation entirely (background_max_concurrent is omitted from
   # config.toml, matching pre-existing behavior).
@@ -102,8 +102,8 @@ retrieval:
 # anything besides local testing depends on it.
 auth:
   mode: password
-  # Generate with (from a prisma checkout, venv active):
-  #   prisma auth hash-password
+  # Generate with (from a prismarium checkout, venv active):
+  #   prismarium auth hash-password
   # Left empty by default like zotero.api_key below — no password will ever
   # verify() true against an empty hash (see server/auth.py), so auth is
   # effectively "no one can log in" until this is set via --set or a values

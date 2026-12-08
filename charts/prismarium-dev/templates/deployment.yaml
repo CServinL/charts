@@ -32,14 +32,14 @@ spec:
           - name: ndots
             value: "1"
       containers:
-        - name: prisma
+        - name: prismarium
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
-          # Pre-built image (see prisma's own Dockerfile + build-image.yml
+          # Pre-built image (see prismarium's own Dockerfile + build-image.yml
           # workflow) -- code and the compiled UI are already baked in, no
           # git clone / pip install / npm build at pod start. The image's
-          # own CMD (`prisma serve --host 0.0.0.0`) runs as-is.
+          # own CMD (`prismarium serve --host 0.0.0.0`) runs as-is.
           workingDir: /data
-          # `prisma.storage.pending_queue`'s default queue file is a
+          # `prismarium.storage.pending_queue`'s default queue file is a
           # CWD-relative "./data/pending_writes.json" -- workingDir /data
           # (not the image's own /app) puts that on the persistent PVC
           # instead of the ephemeral image filesystem, same as everything
@@ -69,11 +69,11 @@ spec:
                   optional: true
             # The UI's own origin (see service.yaml's NodePort setup) so the
             # api process's CORS allows requests from the page the web
-            # process serves -- without this, prisma-desktop's dual
+            # process serves -- without this, prismarium-desktop's dual
             # api_port/web_port model (both pointed at this same host) hits
             # the api process cross-origin from the browser's perspective
             # and every fetch gets silently blocked client-side.
-            - name: PRISMA_CORS_EXTRA_ORIGINS
+            - name: PRISMARIUM_CORS_EXTRA_ORIGINS
               value: "http://{{ .Values.ingress.host }}:{{ .Values.service.uiNodePort }}"
           ports:
             - name: api
@@ -86,13 +86,13 @@ spec:
             - name: data
               mountPath: /data
             # HOME=/data above, so ConfigLoader's default lookup
-            # (~/.config/prisma/config.toml) resolves to this path. Without
+            # (~/.config/prismarium/config.toml) resolves to this path. Without
             # this mount, the ConfigMap this chart creates was never
             # actually wired into the running pod at all — a real gap found
             # 2026-07-25, not a hypothetical one. (config.yaml -> config.toml
             # 2026-07-27, see configmap.yaml's own comment.)
             - name: config
-              mountPath: /data/.config/prisma/config.toml
+              mountPath: /data/.config/prismarium/config.toml
               subPath: config.toml
           resources:
             {{- toYaml .Values.resources | nindent 12 }}

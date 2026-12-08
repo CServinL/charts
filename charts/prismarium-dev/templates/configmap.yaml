@@ -3,7 +3,7 @@ kind: ConfigMap
 metadata:
   name: {{ .Release.Name }}-config
 data:
-  # prisma migrated its config format from YAML to TOML (2026-07-27) --
+  # prismarium migrated its config format from YAML to TOML (2026-07-27) --
   # stdlib tomllib, no new dependency. sources.zotero here intentionally
   # only lists the fields ZoteroConfig actually has; the old template
   # carried mode/disable_writes_when_offline/auto_save_papers/

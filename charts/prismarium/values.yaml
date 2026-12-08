@@ -1,0 +1,57 @@
+image:
+  repository: ghcr.io/prismarium/prismarium-server
+  # Defaults to the chart's appVersion.
+  tag: ""
+
+# A pre-created Secret holding OPENROUTER_API_KEY, and optionally ZOTERO_API_KEY and ZOTERO_LIBRARY_ID.
+secretsName: prismarium-secrets
+
+persistence:
+  # Empty uses the cluster's default storage class.
+  storageClassName: ""
+  size: 20Gi
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 1Gi
+  limits:
+    cpu: "2"
+    memory: 4Gi
+
+service:
+  type: ClusterIP
+  apiPort: 8765
+  uiPort: 8766
+  chromaPort: 8767
+
+openrouter:
+  chatModel: "openai/gpt-4o-mini"
+  kgModel: "openai/gpt-4o-mini"
+  kgContextWindow: 128000
+
+# Required: an OpenAI-compatible embeddings endpoint (llama.cpp server or Ollama).
+retrieval:
+  provider: llama_cpp
+  embeddingModel: "bge-m3"
+  baseUrl: ""
+  maxConcurrent: 2
+  # Slots kept free for chat calls; 0 leaves the reservation off.
+  backgroundMaxConcurrent: 1
+
+auth:
+  mode: password
+  # From `prismarium auth hash-password`. Empty means nobody can log in.
+  passwordHash: ""
+
+ingress:
+  enabled: false
+  className: ""
+  host: ""
+  tls:
+    enabled: false
+    clusterIssuer: ""
+    secretName: ""
+  annotations: {}
+  # Extra origins the API allows, besides the ingress host (PRISMARIUM_CORS_EXTRA_ORIGINS).
+  extraOrigins: []

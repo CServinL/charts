@@ -1,0 +1,69 @@
+{{- $baseUrl := required "retrieval.baseUrl is required: the URL of an embeddings endpoint" .Values.retrieval.baseUrl }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-config
+data:
+  config.toml: |
+    [sources.zotero]
+    enabled = true
+    api_key_env = "ZOTERO_API_KEY"
+    library_id_env = "ZOTERO_LIBRARY_ID"
+    library_type = "user"
+
+    [search]
+    default_limit = 10
+    sources = ["semanticscholar", "arxiv", "openlibrary", "googlebooks", "zotero"]
+    prefer_high_quality = true
+    min_confidence_score = 0.3
+
+    [llm]
+    provider = "openrouter"
+    model = "{{ .Values.openrouter.kgModel }}"
+    api_key_env = "OPENROUTER_API_KEY"
+    context_window = {{ .Values.openrouter.kgContextWindow }}
+
+    [chat]
+    provider = "openrouter"
+    model = "{{ .Values.openrouter.chatModel }}"
+    pool = "openrouter"
+    api_key_env = "OPENROUTER_API_KEY"
+
+    [retrieval]
+    provider = "{{ .Values.retrieval.provider }}"
+    embedding_model = "{{ .Values.retrieval.embeddingModel }}"
+    ollama_base_url = "{{ $baseUrl }}"
+    chroma_port = {{ .Values.service.chromaPort }}
+
+    [server.auth]
+    mode = "{{ .Values.auth.mode }}"
+    password_hash = '{{ .Values.auth.passwordHash }}'
+
+    [[compute_pools]]
+    name = "openrouter"
+    type = "cloud"
+    provider = "openrouter"
+    max_concurrent = 8
+
+    [[compute_pools.models]]
+    name = "{{ .Values.openrouter.chatModel }}"
+    {{- if ne .Values.openrouter.chatModel .Values.openrouter.kgModel }}
+
+    [[compute_pools.models]]
+    name = "{{ .Values.openrouter.kgModel }}"
+    {{- end }}
+
+    [[compute_pools]]
+    name = "local-embeddings"
+    provider = "{{ .Values.retrieval.provider }}"
+    max_concurrent = {{ .Values.retrieval.maxConcurrent }}
+
+    [[compute_pools.models]]
+    name = "{{ .Values.retrieval.embeddingModel }}"
+    {{- if .Values.retrieval.backgroundMaxConcurrent }}
+    background_max_concurrent = {{ .Values.retrieval.backgroundMaxConcurrent }}
+    {{- end }}
+
+    [output]
+    directory = "./outputs"
+    format = "markdown"

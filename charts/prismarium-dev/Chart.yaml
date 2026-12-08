@@ -1,0 +1,7 @@
+apiVersion: v2
+name: prismarium-dev
+description: Prismarium — Research Library Assistant (test/dev deployment, pre-built image from ghcr.io/prismarium/prismarium-server)
+type: application
+version: 0.2.0
+appVersion: "0.4.1"
+icon: https://raw.githubusercontent.com/Prismarium/prismarium-server/main/ui/static/prismarium-icon.svg
